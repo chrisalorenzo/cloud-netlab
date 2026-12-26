@@ -4,31 +4,9 @@ The reusable `network` module defines a VPC, public/private subnets across
 availability zones, an internet gateway, public routing, and a baseline
 security group.
 
-```mermaid
-flowchart TB
-    subgraph VPC["VPC module"]
-        IGW["Internet Gateway"]
-        subgraph AZA["AZ-a"]
-            PUBA["public subnet"]
-            PRVA["private subnet"]
-        end
-        subgraph AZB["AZ-b"]
-            PUBB["public subnet"]
-            PRVB["private subnet"]
-        end
-        RTPUB["public route table<br/>default route to IGW"]
-        SG["baseline security group<br/>deny inbound / allow egress"]
+![Two public subnets share a route table to the internet gateway.](vpc-module.svg)
 
-        RTPUB --> IGW
-        PUBA --- RTPUB
-        PUBB --- RTPUB
-    end
-
-    classDef aws fill:#1f2937,stroke:#f59e0b,color:#fde68a
-    classDef sub fill:#0c4a6e,stroke:#38bdf8,color:#e0f2fe
-    class IGW,RTPUB,SG aws
-    class PUBA,PUBB,PRVA,PRVB sub
-```
+Source: [network module](../iac/modules/network/main.tf).
 
 The Python CLI compares two supplied YAML snapshots. Each describes
 subnets and DNS records, with optional security-group rules. It compares

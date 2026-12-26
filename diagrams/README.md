@@ -1,7 +1,6 @@
 # Diagrams
 
-Authored as Mermaid inside Markdown so they render on GitHub, stay in
-version control, and can be edited without a drawing tool.
+The VPC drawing is a hand-written SVG. The drift check uses a short Mermaid flow.
 
 | Diagram | Description |
 |---|---|
