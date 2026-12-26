@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 345" role="img" aria-labelledby="title desc">
+  <title id="title">VPC network module | 2026-11-23</title>
+  <desc id="desc">Each of two example availability zones has a public and a private subnet. Only the public subnets use the route table with a default route to the internet gateway.</desc>
+  <style>
+    text { fill:#e6edf3; font:13px 'JetBrains Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono',monospace }
+    .heading { font-size:17px; font-weight:bold }
+    .note { fill:#8b949e; font-size:12px }
+    .panel { fill:#11161d; stroke:#30363d }
+    .box { fill:#161b22; stroke:#30363d }
+    path { fill:none; stroke:#8b949e; stroke-width:1.5 }
+  </style>
+  <rect width="650" height="345" fill="#0d1117"/>
+  <text class="heading" x="20" y="30">VPC network module | 2026-11-23</text>
+  <text class="note" x="20" y="52">Dev example from module source. No live AWS inventory.</text>
+  <rect class="panel" x="20" y="70" width="290" height="104" rx="6"/>
+  <rect class="panel" x="340" y="70" width="290" height="104" rx="6"/>
+  <text x="34" y="96">Availability zone A</text>
+  <text x="354" y="96">Availability zone B</text>
+  <g class="box">
+    <rect x="34" y="114" width="128" height="40" rx="5"/>
+    <rect x="171" y="114" width="125" height="40" rx="5"/>
+    <rect x="354" y="114" width="128" height="40" rx="5"/>
+    <rect x="491" y="114" width="125" height="40" rx="5"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="98" y="139">Public subnet</text>
+    <text x="233" y="139">Private subnet</text>
+    <text x="418" y="139">Public subnet</text>
+    <text x="553" y="139">Private subnet</text>
+  </g>
+  <path d="M98 154 V193 H418 V154 M258 193 V210"/>
+  <rect class="box" x="145" y="210" width="226" height="42" rx="5"/>
+  <text x="258" y="236" text-anchor="middle">Public route table</text>
+  <path d="M371 231 H466 m-7 -4 7 4 -7 4"/>
+  <text class="note" x="374" y="219">IPv4 default</text>
+  <rect class="box" x="467" y="210" width="163" height="42" rx="5"/>
+  <text x="548" y="236" text-anchor="middle">Internet gateway</text>
+  <text x="20" y="297">Baseline security group</text>
+  <text class="note" x="20" y="321">No inbound rules. Allows all outbound IPv4 traffic.</text>
+</svg>
