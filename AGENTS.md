@@ -15,3 +15,7 @@ AWS network infrastructure authored with OpenTofu/Terraform, plus a Python CLI t
 - Do not commit unless explicitly instructed.
 - Do not modify live network infrastructure or cloud resources from this repo.
 - Public-safe repo: never introduce secrets, tokens, private keys, or non-public-safe IPs/hostnames.
+
+## Checks
+
+`bash scripts/ci-local.sh` is the one gate. It checks the worktree for sensitive filenames and empty Markdown files, then runs `tofu fmt -check`, `tofu validate` in `iac/environments/dev`, and pytest for `tools/net-drift-check`. A pass ends with `==> All checks passed.`

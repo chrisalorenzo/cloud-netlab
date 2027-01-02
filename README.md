@@ -4,10 +4,10 @@
 > - **Problem:** explore network segmentation as reviewable, tested AWS infrastructure-as-code. The current home network is a flat UniFi LAN; VLAN and firewall segmentation are planned.
 > - **Architecture:** a reusable `network` module (VPC, public/private subnets across AZs, IGW, routing, baseline security group) consumed by a `dev` environment; remote-state intent stubbed.
 > - **Tech:** OpenTofu/Terraform (HCL), Python, pytest, GitHub Actions.
-> - **Testing:** 102 pytest cases on the drift tool (pure logic + CLI, including security-group rule drift); `tofu validate` on the IaC.
-> - **CI:** pushes to `main` on the GitHub mirror run `tofu fmt -check` + `validate` and `pytest` (green).
+> - **Testing:** pytest on the drift tool (pure logic, CLI, and security-group rule drift) and `tofu validate` on the IaC.
+> - **CI:** `scripts/ci-local.sh` is the one gate on Forgejo and on the GitHub mirror (hygiene, fmt, validate, pytest).
 > - **Security:** no credentials/state/tfvars committed (`*.example` only); baseline SG is deny-inbound/allow-egress; gitleaks scans every pushed branch on both GitHub and Forgejo.
-> - **What was actually run:** Locally, `tofu fmt`, `init -backend=false`, `validate`, and the full pytest suite pass. CI runs formatting/validation checks and the pytest suite on pushes to `main` on the GitHub mirror. No cloud resources were applied.
+> - **What was actually run:** Locally, `bash scripts/ci-local.sh` passes (hygiene, `tofu fmt -check`, `validate`, and pytest). No cloud resources were applied.
 > - **Limitations (honest):** this is a **lab**. It demonstrates AWS IaC authoring, module design, and CI-gated testing; it does **not** represent production/enterprise AWS operations, multi-account architecture, or IAM/governance at scale.
 
 ## Why this exists
@@ -19,7 +19,7 @@ AWS **networking-as-code** with a real CI gate and a small, tested Python networ
 | AWS + Terraform hands-on beyond my Proxmox IaC | AWS-targeted OpenTofu/Terraform in `iac/`, with a reusable VPC/subnet/routing/security-group module and remote-state intent stubbed |
 | Reusable module design beyond flat root configs | `iac/environments/dev/` consumes `iac/modules/network/` |
 | Tested application code beyond Bash/utility scripting | `tools/net-drift-check/` has pure comparison logic, CLI tests, and a pytest suite |
-| CI-gated infrastructure | `.github/workflows/ci.yml` runs formatting, validation, and pytest on pushes to `main` on the GitHub mirror |
+| CI-gated infrastructure | `scripts/ci-local.sh` runs hygiene, formatting, validation, and pytest on Forgejo and on the GitHub mirror |
 
 I picked *networking* on AWS on purpose: VPCs, subnets, routing, security groups. My home network currently runs on a UDM Pro and USW-24-PoE with a flat LAN. VLAN and firewall segmentation are planned there; this AWS lab explores those design questions without claiming they are deployed at home or in AWS.
 
@@ -32,12 +32,13 @@ iac/
 tools/
   net-drift-check/      tested Python CLI: compares desired vs actual network state, exits non-zero on drift
 scripts/
-  ci-local.sh           the same IaC and pytest checks as ci.yml, runnable locally
+  ci-local.sh           one gate: hygiene, tofu fmt, validate, and pytest
 .github/workflows/
-  ci.yml                fmt + validate (IaC) and pytest (tool) on mirrored pushes to main
+  ci.yml                runs scripts/ci-local.sh on mirrored pushes to main
   gitleaks.yml          secret scan on pushes
 .forgejo/workflows/
-  docs-check.yml        docs and hygiene checks on push
+  gate.yml              runs scripts/ci-local.sh on pull requests and on pushes except wip branches
+  docs-check.yml        docs and hygiene checks on pull requests and on pushes except wip branches
   gitleaks.yml          secret scan on push
 ```
 
@@ -70,9 +71,9 @@ python3 -m pytest -q          # tests
 
 ## CI
 
-Forgejo is the primary Git host; GitHub is a push mirror, and CI runs on both. Forgejo runs a docs check and a secret scan on push; the GitHub mirror runs fmt, validate, pytest and gitleaks.
+Forgejo is the primary Git host. GitHub is a push mirror. Both run `bash scripts/ci-local.sh` as the one check entry point: sensitive-file and empty-Markdown hygiene, `tofu fmt -check`, `tofu validate`, and pytest. Each host also runs its own gitleaks workflow. Forgejo still runs the docs check.
 
-`.github/workflows/ci.yml` runs on pushes to `main` on that mirror: `tofu fmt -check` + `validate`, and `pytest` for the tool. `scripts/ci-local.sh` runs the same IaC and pytest checks as `ci.yml` locally (not gitleaks or the Forgejo hygiene checks) (and a pre-commit hook can call it). If GitHub-hosted runners aren't available in a given org, the local script is the enforcement path, the same pattern I use at work.
+`scripts/ci-local.sh` is the same script locally. A pre-commit hook can call it.
 
 ## Evidence
 
